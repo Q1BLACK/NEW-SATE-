@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New State RP - نظام التقييم الذكي</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            /* توحيد نوع الخط وتنعيمه في الصفحة كلها */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-color: #0b0d11; 
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+            position: relative;
+            overflow-x: hidden;
+            font-weight: 600; /* جعل الخط الافتراضي للموقع كله عريض وواضح */
+        }
+
+        /* لوجو الخلفية (اليمين) */
+        .bg-logo-animated {
+            position: fixed;
+            right: 20px; 
+            bottom: 12%;
+            width: 380px; 
+            height: auto;
+            opacity: 0.08; 
+            pointer-events: none; 
+            z-index: 1;
+            animation: floatLogo 6s ease-in-out infinite; 
+            filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.2));
+        }
+
+        /* اسم المدينة (الشمال) */
+        .bg-text-animated {
+            position: fixed;
+            left: 40px; 
+            top: 20%;
+            font-size: 90px; 
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: #ffffff; 
+            opacity: 0.05; 
+            pointer-events: none;
+            z-index: 1;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            animation: floatText 7s ease-in-out infinite; 
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 
+                         0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes floatLogo {
+            0% { transform: translateY(0px) rotate(0deg); filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.15)); }
+            50% { transform: translateY(-20px) rotate(2deg); filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.35)); }
+            100% { transform: translateY(0px) rotate(0deg); filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.15)); }
+        }
+
+        @keyframes floatText {
+            0% { transform: translateY(0px) scale(1); text-shadow: 0 0 10px rgba(255, 255, 255, 0.4); }
+            50% { transform: translateY(15px) scale(1.02); text-shadow: 0 0 25px rgba(255, 255, 255, 0.7); }
+            100% { transform: translateY(0px) scale(1); text-shadow: 0 0 10px rgba(255, 255, 255, 0.4); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px; 
+            position: relative;
+            z-index: 5; 
+        }
+
+        .card {
+            background-color: #14171c; 
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+            border: 1px solid #242933; 
+            margin-bottom: 25px;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .server-logo {
+            max-width: 120px; 
+            height: auto;
+            object-fit: contain;
+            animation: mainLogoEffect 4s ease-in-out infinite;
+        }
+
+        @keyframes mainLogoEffect {
+            0% { transform: translateY(0px); filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.3)); }
+            50% { transform: translateY(-8px); filter: drop-shadow(0 0 35px rgba(255, 255, 255, 0.8)); }
+            100% { transform: translateY(0px); filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.3)); }
+        }
+
+        .main-title {
+            text-align: center;
+            margin-bottom: 35px;
+            color: #ffffff;
+            font-size: 26px;
+            font-weight: 800; /* خط عريض جداً للعنوان الرئيسي */
+        }
+
+        .form-row {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+            text-align: right;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 17px;
+            font-weight: 700; 
+            color: #e5e7eb; 
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 16px;
+            background-color: #0f1115;
+            border: 1px solid #242933;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600; /* خط عريض داخل خانات الكتابة */
+            text-align: right;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #9ca3af; 
+            background-color: #14171c;
+        }
+
+        .btn-center-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #e5e7eb, #9ca3af); 
+            color: #0b0d11; 
+            border: none;
+            padding: 15px 50px;
+            font-size: 19px;
+            font-weight: 800; /* خط عريض وواضح للزرار الرئيسي */
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.15);
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 25px rgba(255, 255, 255, 0.25);
+        }
+
+        .interview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #242933;
+            padding-bottom: 15px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .timer-box {
+            font-size: 19px;
+            font-weight: 800;
+            color: #e5e7eb;
+        }
+
+        .question-text {
+            font-size: 20px;
+            line-height: 1.6;
+            text-align: right;
+            margin-bottom: 25px;
+            background-color: #0f1115;
+            padding: 22px;
+            border-radius: 12px;
+            border-right: 5px solid #9ca3af; 
+            font-weight: 700; /* خط عريض وواضح جداً لنص السؤال */
+        }
+
+        /* خانة الإجابة الصحيحة */
+        .model-answer-box {
+            background-color: #090a0d;
+            border: 2px dashed rgba(46, 204, 113, 0.25); 
+            padding: 24px; 
+            border-radius: 14px;
+            text-align: right;
+            margin-bottom: 30px; 
+            box-shadow: inset 0 0 15px rgba(46, 204, 113, 0.02); 
+        }
+
+        .model-answer-box strong {
+            font-size: 19px;
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .model-answer-box p {
+            font-size: 17px;
+            line-height: 1.8; 
+            color: #e5e7eb;
+            font-weight: 600; /* خط عريض وممتاز للإجابة النموذجية */
+        }
+
+        /* أزرار التقييم المضيئة الكبيرة (صح وغلط) */
+        .rating-container {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .btn-rating {
+            flex: 1;
+            max-width: 250px;
+            padding: 16px 30px;
+            font-size: 19px;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .btn-success {
+            color: #2ecc71;
+            border: 2px solid rgba(46, 204, 113, 0.4);
+            box-shadow: inset 0 0 10px rgba(46, 204, 113, 0.05);
+        }
+
+        .btn-success:hover {
+            background: rgba(46, 204, 113, 0.15);
+            border-color: #2ecc71;
+            color: #ffffff;
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 10px 25px rgba(46, 204, 113, 0.4), inset 0 0 15px rgba(46, 204, 113, 0.2);
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-danger {
+            color: #e74c3c;
+            border: 2px solid rgba(231, 76, 60, 0.4);
+            box-shadow: inset 0 0 10px rgba(231, 76, 60, 0.05);
+        }
+
+        .btn-danger:hover {
+            background: rgba(231, 76, 60, 0.15);
+            border-color: #e74c3c;
+            color: #ffffff;
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.4), inset 0 0 15px rgba(231, 76, 60, 0.2);
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+        }
+
+        /* زرار السؤال التالي */
+        .btn-next { 
+            background-color: #1a1e24; 
+            color: #4b5563; 
+            border: 1px solid #242933; 
+            padding: 16px 40px; 
+            border-radius: 12px; 
+            width: 100%; 
+            font-size: 19px;
+            font-weight: 700;
+            cursor: not-allowed; 
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-next span {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-next:not(:disabled) { 
+            background: linear-gradient(90deg, #ffffff, #d1d5db); 
+            color: #0b0d11; 
+            font-weight: 800; 
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-next:not(:disabled):hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 255, 255, 0.35), 0 0 15px rgba(255, 255, 255, 0.2);
+            opacity: 0.95;
+        }
+
+        .btn-next:not(:disabled):hover span {
+            transform: translateX(-6px);
+        }
+
+        /* ------------------ الـ Checklist الموحدة بالكامل ------------------ */
+        .checklist-container { 
+            background-color: #090a0d; 
+            padding: 24px; 
+            border-radius: 16px; 
+            border: 1px solid #242933; 
+            margin: 25px 0; 
+            text-align: right; 
+        }
+
+        .checklist-container strong { 
+            color: #e5e7eb; 
+            display: block; 
+            margin-bottom: 18px; 
+            font-size: 18px; 
+            font-weight: 700;
+        }
+
+        .checklist-row { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background-color: #11141a; 
+            padding: 16px 20px; 
+            border-radius: 10px; 
+            margin-bottom: 12px; 
+            border: 1px solid #1f242e; 
+            transition: border-color 0.2s ease;
+        }
+
+        .checklist-row:hover {
+            border-color: #2d3545;
+        }
+
+        .checklist-text { 
+            font-size: 17px; 
+            font-weight: 600; /* خط عريض وممتاز للقراءة السريعة */
+            color: #ffffff; 
+            flex: 1; 
+            line-height: 1.6; 
+        }
+
+        .checklist-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-check-success, .btn-check-danger { 
+            background-color: #181c24; 
+            border: 1px solid #2d3545;
+            padding: 8px 20px; 
+            border-radius: 8px; 
+            font-size: 15px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .btn-check-success { color: rgba(46, 204, 113, 0.8); }
+        .btn-check-success:hover, .btn-check-success.active { 
+            background-color: rgba(46, 204, 113, 0.15); 
+            border-color: #2ecc71; 
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-check-danger { color: rgba(231, 76, 60, 0.8); }
+        .btn-check-danger:hover, .btn-check-danger.active { 
+            background-color: rgba(231, 76, 60, 0.15); 
+            border-color: #e74c3c; 
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(231, 76, 60, 0.3);
+        }
+        /* ------------------------------------------------------------------ */
+        
+        /* تظبيط خطوط السجل والتقرير النهائي */
+        .history-title { color: #e5e7eb; font-size: 20px; font-weight: 700; width: 100%; text-align: right; margin-bottom: 20px; }
+        .history-status-text { color: #9ca3af; font-size: 16px; font-weight: 600; text-align: left; margin-bottom: 25px; width: 100%; }
+        .history-actions { display: flex; justify-content: flex-end; gap: 15px; width: 100%; }
+        
+        .btn-excel, .btn-clear-history { 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            font-size: 15px; 
+            font-weight: 700; 
+            cursor: pointer; 
+        }
+        .btn-excel { background-color: #1c2026; color: #ffffff; border: 1px solid #2c323b; }
+        .btn-clear-history { background-color: #1c2026; color: #ff4d4d; border: 1px solid #ff4d4d; }
+        
+        .history-list { list-style: none; text-align: right; max-height: 200px; overflow-y: auto; font-weight: 600; font-size: 15px; }
+        .history-list li { background-color: #0f1115; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        
+        #passStatus { font-size: 24px; font-weight: 800; margin-bottom: 10px; text-align: center; }
+        #finalScore { font-size: 20px; font-weight: 700; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <img src="assets/logo.png" alt="" class="bg-logo-animated">
+    <div class="bg-text-animated">New State</div>
+
+    <div class="container">
+        
+        <!-- 1. كارد إدخال البيانات الرئيسي -->
+        <div class="card" id="loginCard">
+            <div class="logo-container">
+                <img src="assets/logo.png" alt="لوجو السيرفر" class="server-logo">
+            </div>
+            <div class="main-title">بيانات المتقدم</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>اسم المتقدم</label>
+                    <input type="text" id="player" placeholder="الاسم الكامل">
+                </div>
+                <div class="form-group">
+                    <label>ID الديسكورد</label>
+                    <input type="text" id="discord" placeholder="Discord ID">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>العمر</label>
+                    <input type="number" id="age" placeholder="+18">
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات إدارية</label>
+                    <input type="text" id="adminNotes" placeholder="أي ملاحظات إضافية...">
+                </div>
+            </div>
+            <div class="btn-center-container">
+                <button id="startBtn" class="btn-primary">⚡ ابدأ التقييم</button>
+            </div>
+        </div>
+
+        <!-- كارد سجل العمليات الإدارية -->
+        <div class="card" id="historyCard">
+            <div class="history-title">سجل العمليات الإدارية</div>
+            <div id="logStatus" class="history-status-text">السجل فارغ حالياً</div>
+            <ul id="logList" class="history-list"></ul>
+            <div class="history-actions">
+                <button id="clearLogBtn" class="btn-clear-history">🗑️ تصفير السجل</button>
+                <button class="btn-excel">📊 تصدير Excel</button>
+            </div>
+        </div>
+
+        <!-- 2. كارد التقييم والأسئلة والـ Checklist -->
+        <div class="card" id="interviewCard" style="display: none;">
+            <div class="interview-header">
+                <span id="questionCounter">سؤال 1 من 15</span>
+                <span id="timer" class="timer-box">⏱️ 15:00</span>
+            </div>
+            
+            <h3 id="questionTitle" class="question-text">السؤال هيظهر هنا</h3>
+            
+            <div id="normalAnswerBox" class="model-answer-box">
+                <strong style="color:#2ecc71;">💡 الإجابة الصحيحة:</strong>
+                <p id="modelAnswer" style="margin-top:5px;"></p>
+            </div>
+
+            <!-- كونتينر الـ Checklist المطور بالكامل -->
+            <div id="checklistAnswerBox" class="checklist-container" style="display: none;">
+                <strong>🛠️ قائمة الأخطاء المطلوبة (علم على اللي قاله صح):</strong>
+                <div id="checklistItems" class="checklist-items"></div>
+            </div>
+
+            <div id="normalRatingContainer" class="rating-container">
+                <button id="wrongBtn" class="btn-rating btn-danger">إجابة خاطئة ✖</button>
+                <button id="correctBtn" class="btn-rating btn-success">إجابة صحيحة ✓</button>
+            </div>
+
+            <div style="margin-top: 25px;">
+                <button id="nextBtn" class="btn-next" disabled>السؤال التالي <span>➡️</span></button>
+            </div>
+        </div>
+
+        <!-- 3. كارد النتيجة النهائية والتقرير -->
+        <div class="card" id="resultCard" style="display: none;">
+            <h2 id="passStatus">حالة القبول...</h2>
+            <h3 id="finalScore" style="margin-bottom:20px;">النتيجة: 0 من أصل 15</h3>
+            <div class="form-group">
+                <label style="color:#ffffff;">📋 تقرير المقابلة للديسكورد:</label>
+                <textarea id="reportTextarea" rows="10" readonly style="direction: ltr; font-family: monospace; background-color: #090a0d; color: #2ecc71; text-align: left; margin-top:10px;"></textarea>
+            </div>
+            <button id="copyReportBtn" class="btn-primary" style="width:100%; margin-bottom: 10px;">نسخ التقرير كاملاً 🚀</button>
+            <button id="backToMainBtn" class="btn-next">إجراء مقابلة جديدة <span>🔄</span></button>
+        </div>
+
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
